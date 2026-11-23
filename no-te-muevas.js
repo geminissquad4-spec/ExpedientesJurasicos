@@ -26,6 +26,9 @@
     var state        = 'idle';  // idle | eating | looking | caught | escaped
     var jacksonX     = JACKSON_START;
     var isDragging   = false;
+    var isPointerDown = false;
+    var keys         = { left: false, right: false };
+    var inputAttached = false;
     var dragOffsetX  = 0;
     var lastPtrX     = 0;
     var caughtDelta  = 0;
@@ -394,8 +397,8 @@
                     <div class="ntm-screen-title" style="color:#e74c3c;">🦖 ¡NO TE MUEVAS!</div>
                     <div class="ntm-screen-sub">
                         Ayuda a Jackson a cruzar y escapar del recinto del Tyrannosaurus.<br>
-                        <strong style="color:#2ecc71;">Arrastra a Jackson</strong> con sigilo hacia la derecha mientras el Rex come.<br>
-                        En partes clave del camino y cuando levante la cabeza, <strong style="color:#e74c3c;">¡SUELTA EL CURSOR Y QUÉDATE COMPLETAMENTE QUIETO!</strong>
+                        <strong style="color:#2ecc71;">Arrastra o mantén presionado</strong> hacia la derecha (o usa la tecla <strong style="color:#2ecc71;">➔</strong> / <strong style="color:#2ecc71;">D</strong>) mientras el Rex come.<br>
+                        En partes clave del camino y cuando levante la cabeza, <strong style="color:#e74c3c;">¡SUELTA EL CONTROL Y QUÉDATE COMPLETAMENTE QUIETO!</strong>
                     </div>
                     <!-- Banner de recomendación pantalla completa -->
                     <div class="ntm-fs-banner" id="ntm-fs-banner">
@@ -410,7 +413,7 @@
                     <div class="ntm-instruct">
                         <div class="ntm-inst-item">
                             <div class="ntm-inst-icon">👣</div>
-                            <div>Arrastra con sigilo<br>(¡No corras de golpe!)</div>
+                            <div>Arrastra / Mantén<br>o usa tecla ➔ / D</div>
                         </div>
                         <div class="ntm-inst-item">
                             <div class="ntm-inst-icon">🟢</div>
@@ -551,12 +554,15 @@
         ctx    = canvas.getContext('2d');
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
+        attachInput();
     }
 
     function resizeCanvas() {
         var wrap = document.getElementById('ntm-canvas-wrap');
-        if (!wrap || !canvas) return;
-        var W = wrap.clientWidth, H = wrap.clientHeight;
+        if (!canvas) return;
+        var W = (wrap && wrap.clientWidth > 0) ? wrap.clientWidth : window.innerWidth;
+        var H = (wrap && wrap.clientHeight > 0) ? wrap.clientHeight : (window.innerHeight - 80);
+        if (W <= 0 || H <= 0) return;
         var cw, ch;
         if (W / H > LW / LH) { ch = H; cw = Math.round(ch * LW / LH); }
         else                  { cw = W; ch = Math.round(cw * LH / LW); }
@@ -593,12 +599,31 @@
         if (imgs.fondo2.complete) ctx.drawImage(imgs.fondo2, 0, 0, canvasW, canvasH);
 
         // 4. Jackson al frente de la vegetación (pies en el suelo)
-        if (imgs.human.complete && state !== 'idle') {
+        if (state !== 'idle') {
             var hH = Math.round(HUMAN_H * scale);
             var hW = Math.round(HUMAN_W * scale);
             var jX = Math.round(jacksonX * scale) - Math.round(hW / 2);
             var jY = Math.round(JACKSON_FLOOR * scale) - hH;
-            ctx.drawImage(imgs.human, jX, jY, hW, hH);
+
+            // Indicador sutil a los pies de Jackson
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(Math.round(jacksonX * scale), Math.round(JACKSON_FLOOR * scale) - 3, Math.max(12, Math.round(hW * 0.35)), 6, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.fill();
+
+            if (isDragging || isPointerDown || keys.right) {
+                ctx.beginPath();
+                ctx.ellipse(Math.round(jacksonX * scale), Math.round(JACKSON_FLOOR * scale) - 3, Math.max(16, Math.round(hW * 0.45)), 8, 0, 0, Math.PI * 2);
+                ctx.strokeStyle = (state === 'eating') ? 'rgba(46, 204, 113, 0.85)' : 'rgba(231, 76, 60, 0.95)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            if (imgs.human.complete && imgs.human.naturalWidth > 0) {
+                ctx.drawImage(imgs.human, jX, jY, hW, hH);
+            }
         }
 
         // 5. Filtros de victoria o captura
@@ -671,6 +696,22 @@
         lastTime = now;
 
         if (state === 'eating' || state === 'looking') {
+            // Movimiento continuo por mantener pulsada la tecla (➔, D, Espacio) o clic mantenido
+            var isHolding = keys.right || (isPointerDown && !isDragging);
+            if (isHolding) {
+                if (state === 'looking') {
+                    caughtDelta += 24 * dt * 60;
+                    if (caughtDelta > MOVE_THRESHOLD) {
+                        triggerCaught();
+                    }
+                } else if (state === 'eating') {
+                    advanceJackson(150 * dt);
+                }
+            } else if (keys.left && state === 'eating') {
+                jacksonX = Math.max(JACKSON_START, jacksonX - 140 * dt);
+                updateProgress();
+            }
+
             stateTimer -= dt * 1000;
 
             if (state === 'eating' && stateTimer <= 0) {
@@ -716,6 +757,11 @@
         customStatusMsg = '';
         passedCheckpoints = [false, false, false, false];
         isDragging     = false;
+        isPointerDown  = false;
+        keys.left      = false;
+        keys.right     = false;
+
+        resizeCanvas();
 
         var d = difficulty(0);
         stateTimer     = d.eatMs;
@@ -736,7 +782,10 @@
         if (state === 'caught' || state === 'escaped' || state === 'idle') return;
         state = 'caught';
         rexAlphaTarget = 1;
-        isDragging = false;
+        isDragging    = false;
+        isPointerDown = false;
+        keys.left     = false;
+        keys.right    = false;
         stopAll();
         playRoar();
         render(0);
@@ -747,7 +796,10 @@
 
     function triggerEscaped() {
         state = 'escaped';
-        isDragging = false;
+        isDragging    = false;
+        isPointerDown = false;
+        keys.left     = false;
+        keys.right    = false;
         stopAll();
         updateProgress();
         render(0);
@@ -784,105 +836,162 @@
     }
 
     // ============================================================
-    //  CONTROLES DE ARRASTRE Y DETECCIÓN
+    //  CONTROLES DE ARRASTRE, TECLADO Y DETECCIÓN
     // ============================================================
     function logicalX(clientX) {
+        if (!canvas) return 0;
         var rect = canvas.getBoundingClientRect();
-        return (clientX - rect.left) / (rect.width / LW);
+        var scaleX = (rect.width > 0) ? (rect.width / LW) : (scale || 1);
+        return (clientX - rect.left) / scaleX;
+    }
+
+    function advanceJackson(step) {
+        if (state !== 'eating') return;
+        jacksonX = Math.min(JACKSON_EXIT, jacksonX + step);
+        updateProgress();
+
+        // 1. Detección de CHECKPOINTS OBLIGATORIOS en el camino
+        var prog = getProgress();
+        for (var i = 0; i < CHECKPOINTS.length; i++) {
+            if (!passedCheckpoints[i] && prog >= CHECKPOINTS[i]) {
+                passedCheckpoints[i] = true;
+                alertRex('⚠️ ¡CRAC! RAMA ROTA — EL REX SE LEVANTA');
+                return;
+            }
+        }
+
+        // 2. Detección de ruido por avance continuo sin pausa
+        continuousMoveDist += step;
+        if (continuousMoveDist > 220) {
+            continuousMoveDist = 0;
+            alertRex('⚠️ ¡DEMASIADO RUIDO! EL REX TE ESCUCHÓ');
+            return;
+        }
+
+        // 3. Llegada a la meta
+        if (jacksonX >= JACKSON_EXIT) {
+            triggerEscaped();
+        }
     }
 
     function onDown(clientX) {
         if (state !== 'eating' && state !== 'looking') return;
         var lx = logicalX(clientX);
-        // Área táctil extra amplia para dedos en pantallas móviles
-        var hitTol = Math.max(HUMAN_W * 1.35, 95);
-        if (Math.abs(lx - jacksonX) < hitTol) {
-            isDragging  = true;
-            dragOffsetX = lx - jacksonX;
-            lastPtrX    = lx;
-        }
+        isDragging    = true;
+        isPointerDown = true;
+        lastPtrX      = lx;
+        dragOffsetX   = lx - jacksonX;
     }
 
     function onMove(clientX) {
         if (!isDragging) return;
         var lx = logicalX(clientX);
-        var dx = Math.abs(lx - lastPtrX);
+        var deltaX = lx - lastPtrX;
+        if (Math.abs(deltaX) < 0.5) return;
         lastPtrX = lx;
 
-        // Si el Rex está mirando: cualquier movimiento detectado condena a Jackson
+        // Si el Rex está mirando: cualquier movimiento condena a Jackson
         if (state === 'looking') {
-            caughtDelta += dx;
+            caughtDelta += Math.abs(deltaX);
             if (caughtDelta > MOVE_THRESHOLD) {
                 triggerCaught();
             }
-            return; // No se mueve si el Rex mira
+            return;
         }
 
-        // Si el Rex está comiendo: Jackson avanza a paso sigiloso (evita saltarse el juego)
         if (state === 'eating') {
-            var targetX = Math.max(JACKSON_START, Math.min(JACKSON_EXIT, lx - dragOffsetX));
-            
-            // Limitador de velocidad por paso
-            if (targetX > jacksonX) {
-                jacksonX = Math.min(targetX, jacksonX + MAX_STEP_SPEED);
-            } else if (targetX < jacksonX) {
-                jacksonX = Math.max(targetX, jacksonX - MAX_STEP_SPEED);
-            }
-
-            updateProgress();
-
-            // 1. Detección de CHECKPOINTS OBLIGATORIOS en el camino
-            var prog = getProgress();
-            for (var i = 0; i < CHECKPOINTS.length; i++) {
-                if (!passedCheckpoints[i] && prog >= CHECKPOINTS[i]) {
-                    passedCheckpoints[i] = true;
-                    alertRex('⚠️ ¡CRAC! RAMA ROTA — EL REX SE LEVANTA');
-                    return;
-                }
-            }
-
-            // 2. Detección de ruido por avance continuo sin pausa
-            continuousMoveDist += dx;
-            if (continuousMoveDist > 180) {
-                continuousMoveDist = 0;
-                alertRex('⚠️ ¡DEMASIADO RUIDO! EL REX TE ESCUCHÓ');
-                return;
-            }
-
-            // Llegada a la meta
-            if (jacksonX >= JACKSON_EXIT) {
-                triggerEscaped();
+            if (deltaX > 0) {
+                var step = Math.min(deltaX, 32);
+                advanceJackson(step);
+            } else if (deltaX < 0) {
+                jacksonX = Math.max(JACKSON_START, jacksonX + deltaX);
+                updateProgress();
             }
         }
     }
 
     function onUp() {
-        isDragging = false;
-        continuousMoveDist = 0; // Reinicia el contador de ruido al detenerse
+        isDragging    = false;
+        isPointerDown = false;
+        continuousMoveDist = 0; // Se detuvo: reinicia el contador de ruido
     }
 
     function attachInput() {
-        canvas.addEventListener('mousedown', function(e) { onDown(e.clientX); });
-        window.addEventListener('mousemove', function(e) { if (isDragging) onMove(e.clientX); });
-        window.addEventListener('mouseup', onUp);
+        if (inputAttached) return;
+        inputAttached = true;
 
-        canvas.addEventListener('touchstart', function(e) {
-            if (e.touches && e.touches[0]) {
+        var wrap = document.getElementById('ntm-canvas-wrap');
+        var targetEl = canvas || wrap;
+
+        // Soporte Pointer Events (Moderno: ratón, lápiz y táctil)
+        if (window.PointerEvent && targetEl) {
+            targetEl.addEventListener('pointerdown', function (e) {
+                if (e.target && e.target.closest && e.target.closest('.ntm-screen')) return;
+                onDown(e.clientX);
+                try { targetEl.setPointerCapture(e.pointerId); } catch (err) {}
+            });
+            targetEl.addEventListener('pointermove', function (e) {
+                if (isDragging) onMove(e.clientX);
+            });
+            targetEl.addEventListener('pointerup', function (e) {
+                try { targetEl.releasePointerCapture(e.pointerId); } catch (err) {}
+                onUp();
+            });
+            targetEl.addEventListener('pointercancel', onUp);
+        } else if (targetEl) {
+            // Fallback para navegadores antiguos
+            targetEl.addEventListener('mousedown', function (e) {
+                if (e.target && e.target.closest && e.target.closest('.ntm-screen')) return;
+                onDown(e.clientX);
+            });
+            window.addEventListener('mousemove', function (e) {
+                if (isDragging) onMove(e.clientX);
+            });
+            window.addEventListener('mouseup', onUp);
+
+            targetEl.addEventListener('touchstart', function (e) {
+                if (e.target && e.target.closest && e.target.closest('.ntm-screen')) return;
+                if (e.touches && e.touches[0]) {
+                    if (e.cancelable) e.preventDefault();
+                    onDown(e.touches[0].clientX);
+                }
+            }, { passive: false });
+            window.addEventListener('touchmove', function (e) {
+                if (isDragging && e.touches && e.touches[0]) {
+                    if (e.cancelable) e.preventDefault();
+                    onMove(e.touches[0].clientX);
+                }
+            }, { passive: false });
+            window.addEventListener('touchend', function (e) {
                 if (e.cancelable) e.preventDefault();
-                onDown(e.touches[0].clientX);
+                onUp();
+            }, { passive: false });
+            window.addEventListener('touchcancel', onUp);
+        }
+
+        // Control por teclado (Escritorio / PC)
+        window.addEventListener('keydown', function (e) {
+            var ov = document.getElementById('ntm-overlay');
+            if (!ov || !ov.classList.contains('open')) return;
+            if (isPaused) return;
+
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === ' ') {
+                keys.right = true;
+                if (e.key === ' ' || e.key === 'ArrowRight') e.preventDefault();
+            } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = true;
+                if (e.key === 'ArrowLeft') e.preventDefault();
             }
-        }, { passive: false });
-        window.addEventListener('touchmove', function(e) {
-            if (isDragging && e.touches && e.touches[0]) {
-                if (e.cancelable) e.preventDefault();
-                onMove(e.touches[0].clientX);
+        });
+
+        window.addEventListener('keyup', function (e) {
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === ' ') {
+                keys.right = false;
+                continuousMoveDist = 0;
+            } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = false;
             }
-        }, { passive: false });
-        window.addEventListener('touchend', function(e) {
-            if (e.cancelable) e.preventDefault();
-            onUp();
-        }, { passive: false });
-        window.addEventListener('touchcancel', onUp);
+        });
     }
 
     // ============================================================
@@ -932,6 +1041,10 @@
         stopAll();
         if (aniFrame) { cancelAnimationFrame(aniFrame); aniFrame = null; }
         state = 'idle'; isPaused = false;
+        isDragging    = false;
+        isPointerDown = false;
+        keys.left     = false;
+        keys.right    = false;
         var ov = document.getElementById('ntm-overlay');
         if (ov) ov.classList.remove('open');
         var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -947,6 +1060,9 @@
     //  INICIALIZACIÓN
     // ============================================================
     function init() {
+        if (window.__ntm_initialized) return;
+        window.__ntm_initialized = true;
+
         injectStyles();
         buildOverlay();
         buildFAB();
@@ -964,7 +1080,14 @@
                 loadImages(function () {
                     render(0);
                 });
+            } else {
+                resizeCanvas();
+                render(0);
             }
+            requestAnimationFrame(function () {
+                resizeCanvas();
+                render(0);
+            });
         }
         window.openNoTeMuevas = openGame;
         document.getElementById('ntm-fab').addEventListener('click', openGame);
@@ -1062,7 +1185,9 @@
         });
     }
 
-    if (document.readyState === 'loading') {
+    if (document.body) {
+        init();
+    } else if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
         init();
