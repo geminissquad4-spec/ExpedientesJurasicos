@@ -351,6 +351,7 @@ function releaseBgMusic() {
 var allMinigameOverlaySelectors = [
     '#compy-game-overlay',
     '#dilopho-overlay',
+    '#escape-tunel-overlay',
     '#sick-trike-overlay',
     '#ntm-overlay',
     '#plesio-swim-overlay',

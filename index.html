@@ -1243,18 +1243,18 @@
     </button>
   </div>
 
-  <!-- 2. Cura al Triceratops -->
-  <div class="minijuego-card">
+  <!-- 2. Escape del túnel -->
+  <div class="minijuego-card amber-card">
     <div class="minijuego-cover-wrap">
-      <img src="CURANDO AL TRIKE.jpg" onerror="if(this.src.indexOf('Portadas/CURANDO AL TRIKE.jpg')===-1)this.src='Portadas/CURANDO AL TRIKE.jpg';" alt="Curando al Trike" class="minijuego-cover-img" loading="lazy" />
+      <img src="Portadas/ESCAPE DEL TUNEL.jpg" onerror="if(this.src.indexOf('Portadas/')!==-1)this.src='ESCAPE DEL TUNEL.jpg';" alt="Escape del Túnel" class="minijuego-cover-img" loading="lazy" />
     </div>
-    <div class="minijuego-badge badge-green">Medicina de Campo</div>
-    <div class="minijuego-title" style="color:#8fbc5a;">🦕 ¡Cura al Triceratops!</div>
+    <div class="minijuego-badge badge-amber">Laberinto Subterráneo</div>
+    <div class="minijuego-title" style="color:#f39c12;">🔥 ¡Escape del túnel!</div>
     <div class="minijuego-desc">
-      Jackson necesita salvar a un Triceratops gravemente intoxicado. Examina los puntos en la enorme montaña de excremento para encontrar el medicamento oculto antes de recoger 3 Lilas de Persia mortales.
+      Ayuda a Laura a escapar por 4 niveles de laberintos subterráneos en Isla Nublar infestados de Troodones venenosos. Enciende bengalas para ahuyentarlos durante 7 segundos y recoge la medicina del mapa si te inyectan veneno.
     </div>
-    <div class="minijuego-attempts-pill" data-game-id="sick-trike"><span class="attempts-label">🎯 Tus intentos:</span><strong class="attempts-num">0</strong></div>
-    <button class="minijuego-play-btn btn-green" onclick="window.registerMinigameAttempt && window.registerMinigameAttempt('sick-trike'); (window.openSickTrike && window.openSickTrike()) || (document.getElementById('sick-trike-fab') && document.getElementById('sick-trike-fab').click());">
+    <div class="minijuego-attempts-pill" data-game-id="escape-tunel"><span class="attempts-label">🎯 Tus intentos:</span><strong class="attempts-num">0</strong></div>
+    <button class="minijuego-play-btn btn-amber" onclick="window.registerMinigameAttempt && window.registerMinigameAttempt('escape-tunel'); window.openEscapeTunel && window.openEscapeTunel();">
       ▶ JUGAR AHORA
     </button>
   </div>
@@ -1291,7 +1291,23 @@
     </button>
   </div>
 
-  <!-- 5. El Último Combate (Styracosaurus vs Carnotaurus) -->
+  <!-- 5. Cura al Triceratops -->
+  <div class="minijuego-card">
+    <div class="minijuego-cover-wrap">
+      <img src="CURANDO AL TRIKE.jpg" onerror="if(this.src.indexOf('Portadas/CURANDO AL TRIKE.jpg')===-1)this.src='Portadas/CURANDO AL TRIKE.jpg';" alt="Curando al Trike" class="minijuego-cover-img" loading="lazy" />
+    </div>
+    <div class="minijuego-badge badge-green">Medicina de Campo</div>
+    <div class="minijuego-title" style="color:#8fbc5a;">🦕 ¡Cura al Triceratops!</div>
+    <div class="minijuego-desc">
+      Jackson necesita salvar a un Triceratops gravemente intoxicado. Examina los puntos en la enorme montaña de excremento para encontrar el medicamento oculto antes de recoger 3 Lilas de Persia mortales.
+    </div>
+    <div class="minijuego-attempts-pill" data-game-id="sick-trike"><span class="attempts-label">🎯 Tus intentos:</span><strong class="attempts-num">0</strong></div>
+    <button class="minijuego-play-btn btn-green" onclick="window.registerMinigameAttempt && window.registerMinigameAttempt('sick-trike'); (window.openSickTrike && window.openSickTrike()) || (document.getElementById('sick-trike-fab') && document.getElementById('sick-trike-fab').click());">
+      ▶ JUGAR AHORA
+    </button>
+  </div>
+
+  <!-- 6. El Último Combate (Styracosaurus vs Carnotaurus) -->
   <div class="minijuego-card red-card">
     <div class="minijuego-cover-wrap">
       <img src="EL ULTIMO COMBATE.jpg" onerror="if(this.src.indexOf('Portadas/EL ULTIMO COMBATE.jpg')===-1)this.src='Portadas/EL ULTIMO COMBATE.jpg';" alt="El Último Combate" class="minijuego-cover-img" loading="lazy" />
@@ -2319,6 +2335,7 @@ if (typeof window.toggleTimeline !== 'function') {
 <script src="no-te-muevas.js"></script>
 <script src="raptor-attack.js"></script>
 <script src="venomous-spitter.js"></script>
+<script src="escape-del-tunel.js"></script>
 <script src="sick-trike.js"></script>
 <script src="plesio-swim.js"></script>
 <script src="styraco-strike.js"></script>
