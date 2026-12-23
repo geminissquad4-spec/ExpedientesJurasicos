@@ -1227,23 +1227,7 @@
 
 <div class="minijuegos-grid">
 
-  <!-- 1. Alerta Dilophosaurus -->
-  <div class="minijuego-card">
-    <div class="minijuego-cover-wrap">
-      <img src="ALERTA DILOPHOSAURUS.png" onerror="if(this.src.indexOf('Portadas/ALERTA DILOPHOSAURUS.png')===-1)this.src='Portadas/ALERTA DILOPHOSAURUS.png';" alt="Alerta Dilophosaurus" class="minijuego-cover-img" loading="lazy" />
-    </div>
-    <div class="minijuego-badge badge-green">Infiltración Nocturna</div>
-    <div class="minijuego-title" style="color:#2ecc71;">🩺 ¡Alerta Dilophosaurus!</div>
-    <div class="minijuego-desc">
-      Samuel se encuentra dentro de la clínica abandonada de Nublar. Explora con tu linterna para encontrar los 5 suministros clasificados en 2 minutos, pero apaga la luz inmediatamente cuando escuches la advertencia del Dilophosaurus acechando.
-    </div>
-    <div class="minijuego-attempts-pill" data-game-id="dilopho"><span class="attempts-label">🎯 Tus intentos:</span><strong class="attempts-num">0</strong></div>
-    <button class="minijuego-play-btn btn-green" onclick="window.registerMinigameAttempt && window.registerMinigameAttempt('dilopho'); (window.openDilophoGame && window.openDilophoGame()) || (document.getElementById('dilopho-fab') && document.getElementById('dilopho-fab').click());">
-      ▶ JUGAR AHORA
-    </button>
-  </div>
-
-  <!-- 2. Escape del túnel -->
+  <!-- 1. Escape del túnel -->
   <div class="minijuego-card amber-card">
     <div class="minijuego-cover-wrap">
       <img src="Portadas/ESCAPE DEL TUNEL.jpg" onerror="if(this.src.indexOf('Portadas/')!==-1)this.src='ESCAPE DEL TUNEL.jpg';" alt="Escape del Túnel" class="minijuego-cover-img" loading="lazy" />
@@ -1259,7 +1243,7 @@
     </button>
   </div>
 
-  <!-- 3. No Te Muevas -->
+  <!-- 2. No Te Muevas -->
   <div class="minijuego-card red-card">
     <div class="minijuego-cover-wrap">
       <img src="NO TE MUEVAS.jpg" onerror="if(this.src.indexOf('Portadas/NO TE MUEVAS.jpg')===-1)this.src='Portadas/NO TE MUEVAS.jpg';" alt="No Te Muevas" class="minijuego-cover-img" loading="lazy" />
@@ -1271,6 +1255,22 @@
     </div>
     <div class="minijuego-attempts-pill" data-game-id="ntm"><span class="attempts-label">🎯 Tus intentos:</span><strong class="attempts-num">0</strong></div>
     <button class="minijuego-play-btn btn-red" onclick="window.registerMinigameAttempt && window.registerMinigameAttempt('ntm'); (window.openNoTeMuevas && window.openNoTeMuevas()) || (document.getElementById('ntm-fab') && document.getElementById('ntm-fab').click());">
+      ▶ JUGAR AHORA
+    </button>
+  </div>
+
+  <!-- 3. Alerta Dilophosaurus -->
+  <div class="minijuego-card">
+    <div class="minijuego-cover-wrap">
+      <img src="ALERTA DILOPHOSAURUS.png" onerror="if(this.src.indexOf('Portadas/ALERTA DILOPHOSAURUS.png')===-1)this.src='Portadas/ALERTA DILOPHOSAURUS.png';" alt="Alerta Dilophosaurus" class="minijuego-cover-img" loading="lazy" />
+    </div>
+    <div class="minijuego-badge badge-green">Infiltración Nocturna</div>
+    <div class="minijuego-title" style="color:#2ecc71;">🩺 ¡Alerta Dilophosaurus!</div>
+    <div class="minijuego-desc">
+      Samuel se encuentra dentro de la clínica abandonada de Nublar. Explora con tu linterna para encontrar los 5 suministros clasificados en 2 minutos, pero apaga la luz inmediatamente cuando escuches la advertencia del Dilophosaurus acechando.
+    </div>
+    <div class="minijuego-attempts-pill" data-game-id="dilopho"><span class="attempts-label">🎯 Tus intentos:</span><strong class="attempts-num">0</strong></div>
+    <button class="minijuego-play-btn btn-green" onclick="window.registerMinigameAttempt && window.registerMinigameAttempt('dilopho'); (window.openDilophoGame && window.openDilophoGame()) || (document.getElementById('dilopho-fab') && document.getElementById('dilopho-fab').click());">
       ▶ JUGAR AHORA
     </button>
   </div>
@@ -1473,7 +1473,23 @@
     </button>
   </div>
 
-  <!-- 4. Captura al Giganotosaurus -->
+  <!-- 4. ¡Persecución del Albertosaurus! -->
+  <div class="minijuego-card red-card">
+    <div class="minijuego-cover-wrap">
+      <img src="Portadas/Persecusión del Albertosaurus.jpg" onerror="if(this.src.indexOf('Portadas/')!==-1)this.src='Persecusión del Albertosaurus.jpg';" alt="Persecución del Albertosaurus" class="minijuego-cover-img" loading="lazy" />
+    </div>
+    <div class="minijuego-badge badge-red">Persecución Selvática</div>
+    <div class="minijuego-title" style="color:#ff6b6b;">🚙 ¡Persecución del Albertosaurus!</div>
+    <div class="minijuego-desc">
+      Conduce el Jeep a toda velocidad estilo Road Fighter para dejar atrás al feroz Albertosaurus. Esquiva troncos, rocas, Torosaurus, Ornithomimus y Ankylosaurus, cuida tus 3 vidas y recolecta gasolina antes de que se agote el tanque.
+    </div>
+    <div class="minijuego-attempts-pill" data-game-id="persecucion-alberto"><span class="attempts-label">🎯 Tus intentos:</span><strong class="attempts-num">0</strong></div>
+    <button class="minijuego-play-btn btn-red" onclick="window.registerMinigameAttempt && window.registerMinigameAttempt('persecucion-alberto'); window.openPersecucionAlberto && window.openPersecucionAlberto();">
+      ▶ JUGAR AHORA
+    </button>
+  </div>
+
+  <!-- 5. Captura al Giganotosaurus -->
   <div class="minijuego-card red-card">
     <div class="minijuego-cover-wrap">
       <img src="CAPTURA AL GIGANOTOSAURUS.jpg" onerror="if(this.src.indexOf('Portadas/CAPTURA AL GIGANOTOSAURUS.jpg')===-1)this.src='Portadas/CAPTURA AL GIGANOTOSAURUS.jpg';" alt="Captura al Giganotosaurus" class="minijuego-cover-img" loading="lazy" />
@@ -2346,6 +2362,7 @@ if (typeof window.toggleTimeline !== 'function') {
 <script src="ahuyentando-ornithos.js"></script>
 <script src="escapa-cryolophosaurus.js"></script>
 <script src="hibridacion-adn.js"></script>
+<script src="persecucion-albertosaurus.js"></script>
 <script src="captura-giganotosaurus.js"></script>
 <script src="encontrando-quetzalcoatlus.js"></script>
 <script src="world_continents_data.js"></script>

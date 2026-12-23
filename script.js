@@ -364,7 +364,8 @@ var allMinigameOverlaySelectors = [
     '#ao-overlay',
     '#cg-overlay',
     '#eq-overlay',
-    '#ha-overlay'
+    '#ha-overlay',
+    '#persecucion-alberto-overlay'
 ];
 
 function isAnyMinigameOpen() {
