@@ -1441,7 +1441,23 @@
 
 <div class="minijuegos-grid">
 
-  <!-- 1. Ahuyentando a los Ornithocheirus -->
+  <!-- 1. ¡Presas Prehistóricas! (Vic Hoskins en Isla Sorna) -->
+  <div class="minijuego-card amber-card">
+    <div class="minijuego-cover-wrap">
+      <img src="Portadas/PRESAS PREHISTORICAS.jpg" onerror="if(this.src.indexOf('PRESAS PREHISTORICAS.jpg')===-1)this.src='PRESAS PREHISTORICAS.jpg';" alt="¡Presas Prehistóricas!" class="minijuego-cover-img" loading="lazy" />
+    </div>
+    <div class="minijuego-badge badge-amber">Expedición InGen</div>
+    <div class="minijuego-title" style="color:#f1c40f;">🎯 ¡Presas Prehistóricas!</div>
+    <div class="minijuego-desc">
+      Controla a Vic Hoskins a través de 4 niveles llenos de acción en Isla Sorna. Sigue el rastro de huellas, rompe cajas para hallar vidas, puntos y dardos mejorados, duerme a las manadas y derrota al Corythosaurus, Ankylosaurus, Ceratosaurus y al temible Spinosaurus.
+    </div>
+    <div class="minijuego-attempts-pill" data-game-id="presas-prehistoricas"><span class="attempts-label">🎯 Tus intentos:</span><strong class="attempts-num">0</strong></div>
+    <button class="minijuego-play-btn btn-amber" onclick="window.registerMinigameAttempt && window.registerMinigameAttempt('presas-prehistoricas'); window.openPresasPrehistoricas && window.openPresasPrehistoricas();">
+      ▶ JUGAR AHORA
+    </button>
+  </div>
+
+  <!-- 2. Ahuyentando a los Ornithocheirus -->
   <div class="minijuego-card red-card">
     <div class="minijuego-cover-wrap">
       <img src="AHUYENTANDO A LOS ORNITHOCHEIRUS.jpg" onerror="if(this.src.indexOf('Portadas/AHUYENTANDO A LOS ORNITHOCHEIRUS.jpg')===-1)this.src='Portadas/AHUYENTANDO A LOS ORNITHOCHEIRUS.jpg';" alt="Ahuyentando a los Ornithocheirus" class="minijuego-cover-img" loading="lazy" />
@@ -2376,6 +2392,7 @@ if (typeof window.toggleTimeline !== 'function') {
 <script src="identifica-especie.js"></script>
 <script src="cueva-baryonyx.js"></script>
 <script src="escape-de-sorna.js"></script>
+<script src="presas-prehistoricas.js"></script>
 <script src="ahuyentando-ornithos.js"></script>
 <script src="escapa-cryolophosaurus.js"></script>
 <script src="hibridacion-adn.js"></script>

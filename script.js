@@ -366,7 +366,8 @@ var allMinigameOverlaySelectors = [
     '#cg-overlay',
     '#eq-overlay',
     '#ha-overlay',
-    '#persecucion-alberto-overlay'
+    '#persecucion-alberto-overlay',
+    '#presas-prehistoricas-overlay'
 ];
 
 function isAnyMinigameOpen() {
