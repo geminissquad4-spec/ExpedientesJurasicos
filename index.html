@@ -1227,7 +1227,23 @@
 
 <div class="minijuegos-grid">
 
-  <!-- 1. Escape del túnel -->
+  <!-- 1. ¡ATAQUE EN EL AVIARIO! -->
+  <div class="minijuego-card blue-card">
+    <div class="minijuego-cover-wrap">
+      <img src="Portadas/ATAQUE EN EL AVIARIO.jpg" onerror="if(this.src.indexOf('Portadas/')!==-1)this.src='ATAQUE EN EL AVIARIO.jpg';" alt="¡ATAQUE EN EL AVIARIO!" class="minijuego-cover-img" loading="lazy" />
+    </div>
+    <div class="minijuego-badge badge-blue">Travesía Aérea</div>
+    <div class="minijuego-title" style="color:#00e5ff;">🦅 ¡ATAQUE EN EL AVIARIO!</div>
+    <div class="minijuego-desc">
+      Inspirado en Galaga: Jackson, Laura, Samuel y Alex cruzan el río del aviario en balsa bajo el ataque de parvadas de Cearadactylus. Dispara ráfagas de dardos tranquilizantes y protege a tus 3 compañeros antes de que se los lleven.
+    </div>
+    <div class="minijuego-attempts-pill" data-game-id="ataque-aviario"><span class="attempts-label">🎯 Tus intentos:</span><strong class="attempts-num">0</strong></div>
+    <button class="minijuego-play-btn btn-blue" onclick="window.registerMinigameAttempt && window.registerMinigameAttempt('ataque-aviario'); window.openAtaqueAviario && window.openAtaqueAviario();">
+      ▶ JUGAR AHORA
+    </button>
+  </div>
+
+  <!-- 2. Escape del túnel -->
   <div class="minijuego-card amber-card">
     <div class="minijuego-cover-wrap">
       <img src="Portadas/ESCAPE DEL TUNEL.jpg" onerror="if(this.src.indexOf('Portadas/')!==-1)this.src='ESCAPE DEL TUNEL.jpg';" alt="Escape del Túnel" class="minijuego-cover-img" loading="lazy" />
@@ -2351,6 +2367,7 @@ if (typeof window.toggleTimeline !== 'function') {
 <script src="no-te-muevas.js"></script>
 <script src="raptor-attack.js"></script>
 <script src="venomous-spitter.js"></script>
+<script src="ataque-aviario.js"></script>
 <script src="escape-del-tunel.js"></script>
 <script src="sick-trike.js"></script>
 <script src="plesio-swim.js"></script>
