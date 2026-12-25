@@ -124,7 +124,8 @@
             attackSpeed: 350,
             hp: 6,
             points: 260,
-            flying: false
+            flying: false,
+            canJump: true
         },
         velociraptor2: {
             label: 'Velociraptor Alfa',
@@ -138,7 +139,8 @@
             attackSpeed: 375,
             hp: 7,
             points: 300,
-            flying: false
+            flying: false,
+            canJump: true
         },
         corythosaurus: {
             label: 'Corythosaurus',
@@ -189,7 +191,7 @@
             sleepImg: 'Spinosaurus Sleep.png',
             sfx: 'Spinosaurus SFX.mp4',
             nativeFacing: -1,
-            height: 224,
+            height: 305,
             speed: 185,
             attackSpeed: 445,
             hp: 52,
@@ -394,10 +396,12 @@
                 { x: 2180, y: 462, w: 205 },
                 { x: 2530, y: 360, w: 200 },
                 { x: 2820, y: 462, w: 170 },
-                // Arena jefe final
-                { x: 3255, y: 446, w: 195 },
-                { x: 3900, y: 446, w: 195 },
-                { x: 3575, y: 332, w: 215 }
+                // Arena jefe final (plataformas bajas al alcance del Spinosaurus + plataformas altas seguras)
+                { x: 3190, y: 462, w: 195 },
+                { x: 3915, y: 462, w: 195 },
+                { x: 3530, y: 348, w: 240 },
+                { x: 3215, y: 238, w: 195 },
+                { x: 3890, y: 238, w: 195 }
             ],
             crates: [
                 { x: 365, y: 348, reward: 'darts' },
@@ -408,9 +412,9 @@
                 { x: 1920, y: 232, reward: 'mission_dart' },
                 { x: 2250, y: 340, reward: 'points' },
                 { x: 2600, y: 238, reward: 'life' },
-                { x: 3320, y: 322, reward: 'darts' },
-                { x: 3650, y: 210, reward: 'life' },
-                { x: 3965, y: 322, reward: 'darts' }
+                { x: 3285, y: 126, reward: 'darts' },
+                { x: 3622, y: 226, reward: 'life' },
+                { x: 3960, y: 126, reward: 'darts' }
             ],
             minions: [
                 { type: 'velociraptor1', x: 520, y: GROUND_Y, minX: 350, maxX: 820 },
@@ -665,53 +669,6 @@
                 background: rgba(255, 255, 255, 0.1);
                 border-color: rgba(255, 255, 255, 0.35);
                 box-shadow: none;
-            }
-            .pp-footer-controls {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 10px;
-                padding: 8px 14px;
-                background: #07100b;
-                border-top: 1px solid rgba(74, 222, 128, 0.2);
-                flex-wrap: wrap;
-            }
-            .pp-hint {
-                font-size: 12px;
-                color: #94a3b8;
-            }
-            .pp-hint b {
-                color: #86efac;
-            }
-            .pp-touch-bar {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-            }
-            .pp-tbtn {
-                min-width: 52px;
-                height: 40px;
-                border-radius: 9px;
-                border: 1px solid rgba(74, 222, 128, 0.45);
-                background: rgba(34, 197, 94, 0.15);
-                color: #f8fafc;
-                font-size: 14px;
-                font-weight: 800;
-                cursor: pointer;
-                padding: 0 12px;
-                touch-action: none;
-            }
-            .pp-tbtn:active, .pp-tbtn.active {
-                background: rgba(34, 197, 94, 0.48);
-                transform: scale(0.95);
-            }
-            .pp-tbtn-fire {
-                background: rgba(234, 179, 8, 0.22);
-                border-color: rgba(250, 204, 21, 0.65);
-                color: #fef08a;
-            }
-            .pp-tbtn-fire:active, .pp-tbtn-fire.active {
-                background: rgba(234, 179, 8, 0.55);
             }
             .pp-stats-pills {
                 display: flex;
@@ -1024,6 +981,8 @@
                 state: 'patrol', // patrol | attack | sleep
                 stateTimer: 0,
                 attackCd: 1.0 + (i % 3) * 0.45,
+                jumpCd: 0.75 + (i % 3) * 0.4,
+                onGround: !sp.flying,
                 sleepTimer: 0,
                 hitFlash: 0,
                 swoopTargetY: GROUND_Y - 40,
@@ -1547,6 +1506,26 @@
                 m.sleepTimer -= dt;
                 if (m.sp.flying && m.y < GROUND_Y - 10) {
                     m.y = Math.min(GROUND_Y - 10, m.y + 180 * dt);
+                } else if (m.sp.canJump && !m.onGround) {
+                    const prevMY = m.y;
+                    const prevMVy = m.vy;
+                    m.vy += GRAVITY * dt;
+                    m.y += (prevMVy + m.vy) * 0.5 * dt;
+                    if (m.y >= GROUND_Y) {
+                        m.y = GROUND_Y;
+                        m.vy = 0;
+                        m.onGround = true;
+                    } else if (m.vy >= 0) {
+                        for (let pIdx = 0; pIdx < platforms.length; pIdx++) {
+                            const p = platforms[pIdx];
+                            if (m.x + 18 > p.x && m.x - 18 < p.x + p.w && prevMY <= p.y + 12 && m.y >= p.y) {
+                                m.y = p.y;
+                                m.vy = 0;
+                                m.onGround = true;
+                                break;
+                            }
+                        }
+                    }
                 }
                 if (Math.random() < dt * 3.5) {
                     spawnZzz(m.x, m.y - m.sp.height * 0.7);
@@ -1563,6 +1542,7 @@
             if (!onScreen) continue;
 
             if (m.attackCd > 0) m.attackCd = Math.max(0, m.attackCd - dt);
+            if (m.jumpCd > 0) m.jumpCd = Math.max(0, m.jumpCd - dt);
 
             const dx = vic.x - m.x;
             const dy = (vic.y - 50) - (m.y - m.sp.height * 0.5);
@@ -1600,7 +1580,64 @@
                 }
             } else {
                 // Esbirros terrestres (Compsognathus, Pachycephalosaurus, Velociraptores)
-                if (m.state === 'patrol') {
+                const maxMinionX = lvl.arenaX - 55;
+
+                // IA de salto a plataformas para Velociraptores
+                if (m.sp.canJump && m.onGround && m.jumpCd <= 0 && !vic.dead && Math.abs(dx) < 380) {
+                    let targetPlat = null;
+                    let bestScore = Infinity;
+                    const vicAbove = vic.y < m.y - 30;
+
+                    for (let pIdx = 0; pIdx < platforms.length; pIdx++) {
+                        const p = platforms[pIdx];
+                        if (p.x + p.w >= lvl.arenaX - 20) continue; // No entrar a la arena del jefe
+                        const pCenter = p.x + p.w / 2;
+                        const horizToPlat = Math.abs(pCenter - m.x);
+                        const vertDelta = m.y - p.y; // > 0 si la plataforma está arriba
+
+                        if (vicAbove && vertDelta >= 35 && vertDelta <= 172 && horizToPlat <= 265) {
+                            const scorePlat = Math.abs(pCenter - vic.x) + horizToPlat * 0.35;
+                            if (scorePlat < bestScore) {
+                                bestScore = scorePlat;
+                                targetPlat = p;
+                            }
+                        } else if (!vicAbove && m.y >= GROUND_Y - 2 && vertDelta >= 45 && vertDelta <= 165 && horizToPlat <= 175 && Math.abs(dx) < 320) {
+                            // Salto de emboscada a una plataforma cercana
+                            if (horizToPlat < bestScore) {
+                                bestScore = horizToPlat;
+                                targetPlat = p;
+                            }
+                        } else if (m.y < GROUND_Y - 20 && Math.abs(vertDelta) <= 135 && horizToPlat >= 100 && horizToPlat <= 290 && Math.abs(pCenter - vic.x) < Math.abs(m.x - vic.x)) {
+                            // Salto entre plataformas persiguiendo a Vic
+                            const scorePlat = Math.abs(pCenter - vic.x);
+                            if (scorePlat < bestScore) {
+                                bestScore = scorePlat;
+                                targetPlat = p;
+                            }
+                        }
+                    }
+
+                    if (targetPlat) {
+                        const landX = Math.max(targetPlat.x + 28, Math.min(targetPlat.x + targetPlat.w - 28, vic.x));
+                        const jumpDx = landX - m.x;
+                        m.facing = jumpDx >= 0 ? 1 : -1;
+                        const maxJumpVx = m.sp.attackSpeed * 0.92;
+                        m.vx = Math.max(-maxJumpVx, Math.min(maxJumpVx, jumpDx / 0.62));
+                        m.vy = -745;
+                        m.onGround = false;
+                        m.state = 'attack';
+                        m.stateTimer = 0.85;
+                        m.jumpCd = 1.35 + Math.random() * 0.55;
+                        playSpeciesSfx(m.sp.sfx, 1500);
+                        spawnParticles(m.x, m.y - 4, '#a3e635', 5, 95);
+                    }
+                }
+
+                if (m.sp.canJump && !m.onGround) {
+                    // Trayectoria aérea del Velociraptor
+                    m.x += m.vx * dt;
+                    if (m.stateTimer > 0) m.stateTimer -= dt;
+                } else if (m.state === 'patrol') {
                     m.x += m.vx * dt;
                     if (m.x <= m.minX) { m.x = m.minX; m.vx = Math.abs(m.sp.speed); }
                     if (m.x >= m.maxX) { m.x = m.maxX; m.vx = -Math.abs(m.sp.speed); }
@@ -1617,12 +1654,53 @@
                 } else if (m.state === 'attack') {
                     m.stateTimer -= dt;
                     m.x += m.vx * dt;
-                    if (m.x < m.minX - 60) { m.x = m.minX - 60; m.stateTimer = 0; }
-                    if (m.x > m.maxX + 60) { m.x = m.maxX + 60; m.stateTimer = 0; }
+                    if (!m.sp.canJump) {
+                        if (m.x < m.minX - 60) { m.x = m.minX - 60; m.stateTimer = 0; }
+                        if (m.x > m.maxX + 60) { m.x = m.maxX + 60; m.stateTimer = 0; }
+                    }
                     if (m.stateTimer <= 0) {
                         m.state = 'patrol';
                         m.attackCd = 1.65;
                         m.vx = m.facing * m.sp.speed;
+                    }
+                }
+
+                // Gravedad y aterrizaje sobre plataformas/suelo para Velociraptores
+                if (m.sp.canJump) {
+                    if (m.x < 36) { m.x = 36; m.vx = Math.abs(m.vx); m.facing = 1; }
+                    if (m.x > maxMinionX) { m.x = maxMinionX; m.vx = -Math.abs(m.vx); m.facing = -1; }
+
+                    const prevMY = m.y;
+                    const prevMVy = m.vy;
+                    m.vy += GRAVITY * dt;
+                    m.y += (prevMVy + m.vy) * 0.5 * dt;
+
+                    const wasOnGround = m.onGround;
+                    m.onGround = false;
+                    if (m.y >= GROUND_Y) {
+                        m.y = GROUND_Y;
+                        m.vy = 0;
+                        m.onGround = true;
+                        if (!wasOnGround) {
+                            m.minX = Math.max(40, m.x - 240);
+                            m.maxX = Math.min(maxMinionX, m.x + 240);
+                            if (m.state === 'patrol') m.vx = m.facing * m.sp.speed;
+                        }
+                    } else if (m.vy >= 0) {
+                        for (let pIdx = 0; pIdx < platforms.length; pIdx++) {
+                            const p = platforms[pIdx];
+                            if (m.x + 18 > p.x && m.x - 18 < p.x + p.w && prevMY <= p.y + 12 && m.y >= p.y) {
+                                m.y = p.y;
+                                m.vy = 0;
+                                m.onGround = true;
+                                if (!wasOnGround) {
+                                    m.minX = p.x + 16;
+                                    m.maxX = p.x + p.w - 16;
+                                    if (m.state === 'patrol') m.vx = m.facing * m.sp.speed;
+                                }
+                                break;
+                            }
+                        }
                     }
                 }
             }
@@ -1975,7 +2053,7 @@
                     opts.rotation = m.facing * 0.45;
                     opts.filter = 'brightness(1.2) saturate(0.45)';
                 }
-            } else if (m.state === 'attack') {
+            } else if (m.state === 'attack' || (m.sp.canJump && !m.onGround)) {
                 file = m.sp.attackImg;
                 drawH = m.sp.height * 1.08;
             }
@@ -1985,14 +2063,14 @@
             }
 
             // Sombra en el suelo
-            if (!m.sp.flying || m.state === 'sleep') {
+            if ((!m.sp.flying && m.onGround !== false) || m.state === 'sleep') {
                 ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
                 ctx.beginPath();
                 ctx.ellipse(m.x, m.y - 2, drawH * 0.45, 7, 0, 0, Math.PI * 2);
                 ctx.fill();
             }
 
-            const bob = (m.state === 'patrol' && !m.sp.flying) ? Math.abs(Math.sin(levelTime * 10 + m.phase)) * -4 : 0;
+            const bob = (m.state === 'patrol' && !m.sp.flying && m.onGround !== false) ? Math.abs(Math.sin(levelTime * 10 + m.phase)) * -4 : 0;
             drawCroppedSprite(ctx, file, m.x, m.y + bob, drawH, m.facing, m.sp.nativeFacing, opts);
 
             // Mini barra de sedación si ya recibió un dardo
@@ -2543,20 +2621,6 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="pp-footer-controls">
-                    <div class="pp-hint">
-                        <b>Controles:</b> A/D = Mover · W/Espacio = Saltar · <b>E/Q</b> o <b>S/↓</b> (o Ratón) = Apuntar ±45° · F/X/Z/Clic = Disparar.
-                    </div>
-                    <div class="pp-touch-bar">
-                        <button type="button" class="pp-tbtn" data-key="left">◀</button>
-                        <button type="button" class="pp-tbtn" data-key="right">▶</button>
-                        <button type="button" class="pp-tbtn" data-key="jump">▲ SALTAR</button>
-                        <button type="button" class="pp-tbtn" data-key="aimUp" title="Apuntar +45° arriba">↗ +45°</button>
-                        <button type="button" class="pp-tbtn" data-key="aimDown" title="Apuntar -45° abajo">↘ -45°</button>
-                        <button type="button" class="pp-tbtn pp-tbtn-fire" data-key="fire">🎯 DARDO</button>
-                    </div>
-                </div>
             </div>
         `;
         document.body.appendChild(overlayEl);
@@ -2649,28 +2713,6 @@
             mouseAimActive = true;
             mouseAimPitch = aim.pitch;
             fireDart(aim.pitch);
-        });
-
-        // Controles táctiles / botones inferiores
-        overlayEl.querySelectorAll('.pp-tbtn').forEach(btn => {
-            const k = btn.dataset.key;
-            const press = (ev) => {
-                ev.preventDefault();
-                keys[k] = true;
-                if (k === 'aimUp' || k === 'aimDown') mouseAimActive = false;
-                if (k === 'jump') jumpQueued = true;
-                if (k === 'fire') fireDart();
-                btn.classList.add('active');
-            };
-            const release = (ev) => {
-                ev.preventDefault();
-                keys[k] = false;
-                btn.classList.remove('active');
-            };
-            btn.addEventListener('pointerdown', press);
-            btn.addEventListener('pointerup', release);
-            btn.addEventListener('pointerleave', release);
-            btn.addEventListener('pointercancel', release);
         });
     }
 
