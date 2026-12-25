@@ -16,7 +16,7 @@
 
     const GRAVITY = 1600;
     const VIC_SPEED = 335;
-    const VIC_JUMP_V = -675;
+    const VIC_JUMP_V = -735;
     const MAX_LIVES = 6;
     const MAX_AIM_RAD = Math.PI / 4; // Rango de apuntado ±45°
 
@@ -992,7 +992,7 @@
         crates = lvl.crates.map((c, i) => ({
             id: i,
             x: c.x,
-            y: c.y,
+            y: c.y - 40, // Espacio libre sobre la plataforma para subir sin golpear la cabeza antes
             w: 56,
             h: 56,
             reward: c.reward,
@@ -1324,9 +1324,11 @@
             }
 
             const prevY = vic.y;
+            const prevVy = vic.vy;
             vic.vy += GRAVITY * dt;
             vic.x += vic.vx * dt;
-            vic.y += vic.vy * dt;
+            // Integración exacta de aceleración constante: misma altura de salto a cualquier FPS
+            vic.y += (prevVy + vic.vy) * 0.5 * dt;
 
             // Límites horizontales (respetando la arena bloqueada o puerta del jefe sin Dardo)
             const minX = bossArenaLocked ? lvl.arenaX + 26 : 28;
@@ -1372,8 +1374,8 @@
 
                 const overlapX = vicRight > c.x + 4 && vicLeft < c.x + c.w - 4;
                 if (overlapX) {
-                    // Golpe por debajo al saltar (Mario ? block)
-                    if (vic.vy < 0 && vicTop <= c.y + c.h && prevY - vic.h + 10 >= c.y + c.h - 14) {
+                    // Golpe por debajo al saltar (Mario ? block) — solo rebota si la caja aún está cerrada
+                    if (!c.opened && vic.vy < 0 && vicTop <= c.y + c.h && prevY - vic.h + 10 >= c.y + c.h - 14) {
                         vic.y = c.y + c.h + vic.h - 10;
                         vic.vy = 60;
                         openCrate(c);
