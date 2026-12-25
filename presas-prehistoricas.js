@@ -6,7 +6,10 @@
     // Protagonista: Vic Hoskins | 4 Niveles | Dardos 1-5 | 4 Jefes Finales
     // =========================================================================
 
-    const ASSET_DIR = 'PRESAS PREHISTORICAS/';
+    // Los archivos se cargan de forma independiente desde la raíz;
+    // si alguno no está en la raíz, se intenta automáticamente la subcarpeta.
+    const ASSET_DIR = '';
+    const ASSET_FALLBACK_DIR = 'PRESAS PREHISTORICAS/';
     const W = 1200;
     const H = 676;
     const GROUND_Y = 588;
@@ -737,9 +740,29 @@
         if (!file) return null;
         if (imgCache[file]) return imgCache[file];
         const img = new Image();
+        img.onerror = () => {
+            if (!img.dataset.fb) {
+                img.dataset.fb = '1';
+                img.src = encodeURI(ASSET_FALLBACK_DIR + file);
+            }
+        };
         img.src = encodeURI(ASSET_DIR + file);
         imgCache[file] = img;
         return img;
+    }
+
+    function createAudio(file) {
+        const a = new Audio(encodeURI(ASSET_DIR + file));
+        a.addEventListener('error', () => {
+            if (!a.dataset.fb) {
+                a.dataset.fb = '1';
+                a.src = encodeURI(ASSET_FALLBACK_DIR + file);
+                if (!isMuted && gameState === 'playing') {
+                    a.play().catch(() => {});
+                }
+            }
+        });
+        return a;
     }
 
     function preloadAllAssets() {
@@ -791,7 +814,7 @@
 
     function startHuntMusic() {
         if (!bgMusicEl) {
-            bgMusicEl = new Audio(encodeURI(ASSET_DIR + 'Hunt.mp4'));
+            bgMusicEl = createAudio('Hunt.mp4');
             bgMusicEl.loop = true;
             bgMusicEl.volume = 0.34;
         }
@@ -823,7 +846,7 @@
         if (sfxLastPlayed[sfxFile] && now - sfxLastPlayed[sfxFile] < cd) return;
         sfxLastPlayed[sfxFile] = now;
         try {
-            const a = new Audio(encodeURI(ASSET_DIR + sfxFile));
+            const a = createAudio(sfxFile);
             a.volume = 0.72;
             activeSfxEls.push(a);
             a.onended = () => {
@@ -2306,7 +2329,15 @@
         const modal = overlayEl.querySelector('#pp-modal-huellas');
         modal.querySelector('#pp-huellas-badge').textContent = lvl.title;
         modal.querySelector('#pp-huellas-title').textContent = `🐾 ${lvl.huellasTitle}`;
-        modal.querySelector('#pp-huellas-img').src = encodeURI(ASSET_DIR + lvl.huellasImg);
+        const huellasImg = modal.querySelector('#pp-huellas-img');
+        delete huellasImg.dataset.fb;
+        huellasImg.onerror = () => {
+            if (!huellasImg.dataset.fb) {
+                huellasImg.dataset.fb = '1';
+                huellasImg.src = encodeURI(ASSET_FALLBACK_DIR + lvl.huellasImg);
+            }
+        };
+        huellasImg.src = encodeURI(ASSET_DIR + lvl.huellasImg);
         modal.querySelector('#pp-huellas-desc').textContent = lvl.huellasDesc;
         modal.querySelector('#pp-huellas-go').textContent = `▶ INICIAR NIVEL ${lvl.num}`;
         modal.classList.add('visible');
@@ -2424,7 +2455,7 @@
                     <!-- MODAL INICIO -->
                     <div class="pp-modal visible" id="pp-modal-start">
                         <div class="pp-card">
-                            <img class="pp-cover-preview" src="${encodeURI('Portadas/PRESAS PREHISTORICAS.jpg')}" alt="Presas Prehistóricas" />
+                            <img class="pp-cover-preview" src="${encodeURI('PRESAS PREHISTORICAS.jpg')}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=encodeURI('Portadas/PRESAS PREHISTORICAS.jpg');}" alt="Presas Prehistóricas" />
                             <h2>🎯 ¡PRESAS PREHISTÓRICAS!</h2>
                             <p>
                                 Ponte en la piel de <b>Vic Hoskins</b> en una expedición de captura por Isla Sorna.
@@ -2483,7 +2514,7 @@
                     <!-- MODAL GAME OVER -->
                     <div class="pp-modal" id="pp-modal-gameover">
                         <div class="pp-card" style="border-color: rgba(239,68,68,0.65);">
-                            <img class="pp-lose-sprite" src="${encodeURI(ASSET_DIR + 'Vic loose.png')}" alt="Vic derrotado" />
+                            <img class="pp-lose-sprite" src="${encodeURI(ASSET_DIR + 'Vic loose.png')}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=encodeURI('${ASSET_FALLBACK_DIR}Vic loose.png');}" alt="Vic derrotado" />
                             <h2 style="color:#f87171;">💀 ¡VIC HOSKINS HA CAÍDO!</h2>
                             <p id="pp-lose-desc"></p>
                             <div class="pp-stats-pills" id="pp-lose-stats"></div>
